@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MMA Nutrition – W19 2026 Performance Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+/* ── TOKENS ───────────────────────────────────────────────────── */
+:root{
+  --bg:hsl(33,38%,95%);--card:#fff;--fg:hsl(0,0%,5%);
+  --primary:hsl(25,100%,50%);--primary-fg:#fff;
+  --secondary:hsl(36,33%,88%);--secondary-fg:hsl(0,0%,7%);
+  --muted:hsl(36,20%,90%);--muted-fg:hsl(0,0%,40%);
+  --border:hsl(36,20%,85%);--radius:1rem;
+  --success:hsl(142,76%,36%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5,h6{font-family:'Outfit',system-ui,sans-serif}
+
+/* ── ANIMATIONS ───────────────────────────────────────────────── */
+.anim{opacity:0;transition:opacity .7s ease-out,transform .7s ease-out}
+.anim-up{transform:translateY(50px)}
+.anim-left{transform:translateX(-30px)}
+.anim-right{transform:translateX(30px)}
+.anim-scale{transform:scale(.92)}
+.anim.visible{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.d4{transition-delay:.4s}.d5{transition-delay:.5s}.d6{transition-delay:.6s}
+
+/* ── HERO ─────────────────────────────────────────────────────── */
+.hero{position:relative;min-height:92vh;display:flex;align-items:center;padding:40px 24px;overflow:hidden}
+.hero-glow{position:absolute;inset:0;background:radial-gradient(circle at 40% 50%,hsl(25,100%,50%,.18) 0%,transparent 65%);pointer-events:none}
+.hero-inner{position:relative;z-index:1;max-width:1200px;margin:0 auto;width:100%;display:flex;flex-direction:row;align-items:center;gap:48px}
+.hero-text{flex:1}
+.hero-overline{font-family:'Outfit',system-ui,sans-serif;font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.2em;color:var(--muted-fg);margin-bottom:16px;display:block}
+.hero-pills{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:100px;background:var(--card);border:1px solid var(--border);font-family:'Inter',system-ui,sans-serif;font-size:.85rem;font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.hero-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.hero-h1{font-family:'Outfit',system-ui,sans-serif;font-weight:900;font-size:clamp(2.4rem,5vw,4rem);text-transform:uppercase;letter-spacing:-.03em;line-height:1.0;margin-bottom:20px}
+.hero-h1 span{color:var(--primary)}
+.hero-sub{font-family:'Inter',system-ui,sans-serif;font-size:1.05rem;color:var(--muted-fg);line-height:1.65;max-width:520px;margin-bottom:32px}
+.hero-btn{display:inline-flex;align-items:center;gap:10px;padding:18px 36px;border-radius:100px;background:var(--primary);color:#fff;font-family:'Outfit',system-ui,sans-serif;font-weight:700;font-size:1rem;text-transform:uppercase;letter-spacing:.08em;border:none;cursor:pointer;box-shadow:0 8px 24px hsl(25,100%,50%,.3);transition:transform .25s,box-shadow .25s}
+.hero-btn:hover{transform:scale(1.04);box-shadow:0 12px 32px hsl(25,100%,50%,.4)}
+.hero-btn .arrow{font-size:1.1rem;transition:transform .2s}
+.hero-btn:hover .arrow{transform:translateX(4px)}
+
+/* ── DECORATIVE CHART ─────────────────────────────────────────── */
+.hero-chart{flex-shrink:0;position:relative;width:300px;height:300px}
+@media(max-width:900px){.hero-chart{width:220px;height:220px}.hero-inner{flex-direction:column;text-align:center}.hero-pills{justify-content:center}.hero-sub{margin:0 auto 32px}}
+@media(max-width:480px){.hero-chart{display:none}}
+.chart-ring{width:100%;height:100%;border-radius:50%;border:3px solid var(--border);background:var(--card);box-shadow:0 8px 32px rgba(0,0,0,.1);overflow:hidden;position:relative}
+.chart-inner{position:absolute;inset:12px;border-radius:50%;background:hsl(0,0%,5%);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.chart-inner svg{width:90%;height:auto}
+.chart-glow{position:absolute;inset:0;border-radius:50%;background:hsl(25,100%,50%,.12);filter:blur(20px);transform:scale(1.3);z-index:-1}
+.chart-badge{position:absolute;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:100px;background:var(--card);border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.08);white-space:nowrap}
+.chart-badge .bdot{width:8px;height:8px;border-radius:50%}
+.chart-badge span{font-family:'Outfit',system-ui,sans-serif;font-weight:700;font-size:.65rem;text-transform:uppercase;letter-spacing:.1em}
+.badge-tr{top:-8px;right:-16px}
+.badge-bl{bottom:-8px;left:-16px}
+.chart-line{stroke-dasharray:600;stroke-dashoffset:600;animation:drawLine 1.8s ease-in-out forwards}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+.l1{animation-delay:.8s}.l2{animation-delay:1s}.l3{animation-delay:1.2s}
+.chart-dot{opacity:0;animation:popIn .3s ease-out forwards}
+@keyframes popIn{to{opacity:1;transform:scale(1)}}
+
+/* ── HEADER ───────────────────────────────────────────────────── */
+.report-header{background:#fff;border-bottom:2px solid var(--primary);padding:18px 40px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.07)}
+.header-brand{font-family:'Outfit',system-ui,sans-serif;font-weight:800;font-size:1.2rem;letter-spacing:-.5px}
+.header-brand span{color:var(--primary)}
+.header-week{text-align:center}
+.wlabel{font-family:'Outfit',system-ui,sans-serif;font-size:.6rem;text-transform:uppercase;letter-spacing:.15em;color:var(--muted-fg);font-weight:700;display:block}
+.wval{font-family:'Outfit',system-ui,sans-serif;font-weight:700;font-size:.9rem}
+.header-trivium{font-family:'Outfit',system-ui,sans-serif;font-weight:700;font-size:.85rem}
+
+/* ── NAV ──────────────────────────────────────────────────────── */
+.report-nav{background:hsl(0,0%,5%);padding:0 40px;overflow-x:auto;display:flex}
+.report-nav a{color:#ccc;text-decoration:none;font-family:'Outfit',system-ui,sans-serif;font-size:.7rem;font-weight:700;padding:11px 15px;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;text-transform:uppercase;letter-spacing:.08em}
+.report-nav a:hover{color:#fff;border-color:var(--primary)}
+
+/* ── CONTAINER ────────────────────────────────────────────────── */
+.container{max-width:1200px;margin:0 auto;padding:40px 24px;display:flex;flex-direction:column;gap:28px}
+
+/* ── SECTION SLIDE ────────────────────────────────────────────── */
+.section-slide{background:var(--card);border-radius:calc(var(--radius) + 8px);border:1px solid var(--border);box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden}
+.section-body{padding:32px 40px}
+.slide-footer{background:var(--primary);padding:10px 24px;display:flex;align-items:center;justify-content:space-between}
+.sf-label{font-family:'Outfit',system-ui,sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:#fff}
+.sf-num{font-family:'Outfit',system-ui,sans-serif;font-weight:900;font-size:.875rem;color:#fff}
+
+/* ── SECTION HEADER ───────────────────────────────────────────── */
+.section-header-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.overline{font-family:'Outfit',system-ui,sans-serif;font-weight:700;font-size:.68rem;text-transform:uppercase;letter-spacing:.2em;color:var(--primary);margin-bottom:6px}
+.section-title{font-family:'Outfit',system-ui,sans-serif;font-weight:800;font-size:1.65rem;text-transform:uppercase;letter-spacing:-.025em;line-height:1.1;margin-bottom:4px}
+.section-sub{font-family:'Inter',system-ui,sans-serif;font-size:.83rem;color:var(--muted-fg)}
+
+/* ── BREADCRUMB ───────────────────────────────────────────────── */
+.breadcrumb{display:flex;align-items:center;gap:3px;flex-shrink:0}
+.bc-step{padding:4px 10px;border-radius:100px;font-family:'Outfit',system-ui,sans-serif;font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted-fg)}
+.bc-step.active{background:var(--primary);color:#fff}
+.bc-sep{color:var(--border);font-size:.65rem;margin:0 1px}
+
+/* ── KPI GRID ─────────────────────────────────────────────────── */
+.kpi-grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+
+/* ── KPI CARD ─────────────────────────────────────────────────── */
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--primary)}
+.kpi-card.kc-success::before{background:var(--success)}
+.kpi-card.kc-warn::before{background:hsl(0,72%,51%)}
+.kpi-label{font-family:'Outfit',system-ui,sans-serif;font-size:.62rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--muted-fg);margin-bottom:10px}
+.kpi-value{font-family:'Outfit',system-ui,sans-serif;font-size:2rem;font-weight:800;color:var(--fg);line-height:1;letter-spacing:-.025em}
+.vp{color:var(--primary)}.vwarn{color:hsl(0,72%,51%)}.vok{color:var(--success)}
+.kpi-unit{font-family:'Inter',system-ui,sans-serif;font-size:.78rem;font-weight:500;color:var(--muted-fg);margin-top:5px}
+.kpi-up{color:var(--success)}.kpi-dn{color:hsl(0,72%,51%)}
+
+/* ── NARRATIVE ────────────────────────────────────────────────── */
+.narrative{background:var(--secondary);border-left:4px solid var(--primary);border-radius:0 var(--radius) var(--radius) 0;padding:16px 20px;font-size:.9rem;line-height:1.7;color:var(--fg);margin-bottom:24px}
+.narrative strong{color:var(--primary);font-weight:600}
+
+/* ── SO WHAT BOX ──────────────────────────────────────────────── */
+.so-what{background:hsl(0,0%,5%);border-radius:var(--radius);padding:20px;position:relative;margin-top:14px}
+.so-what::after{content:'💡';position:absolute;top:-11px;right:-8px;width:28px;height:28px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:28px;text-align:center}
+.sw-label{font-family:'Outfit',system-ui,sans-serif;font-weight:700;font-size:.62rem;text-transform:uppercase;letter-spacing:.15em;color:var(--primary);margin-bottom:8px}
+.sw-text{font-family:'Inter',system-ui,sans-serif;font-size:.85rem;color:#fff;line-height:1.65}
+.sw-text strong{color:var(--primary)}
+
+/* ── INSIGHT CARD ─────────────────────────────────────────────── */
+.insight-card{background:var(--card);border:1px solid hsl(25,100%,50%,.22);border-radius:var(--radius);padding:16px}
+.ic-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ic-icon{width:28px;height:28px;border-radius:8px;background:hsl(25,100%,50%,.1);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ic-title{font-family:'Outfit',system-ui,sans-serif;font-weight:800;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+.ic-body{font-family:'Inter',system-ui,sans-serif;font-size:.82rem;color:var(--muted-fg);line-height:1.5}
+.ic-body strong{color:var(--fg);font-weight:600}
+
+/* ── ACTION BOX ───────────────────────────────────────────────── */
+.action-box{background:hsl(25,100%,50%,.05);border:1px solid hsl(25,100%,50%,.2);border-radius:var(--radius);padding:15px}
+.ab-label{font-family:'Outfit',system-ui,sans-serif;font-weight:700;font-size:.62rem;text-transform:uppercase;letter-spacing:.15em;color:var(--primary);margin-bottom:6px}
+.ab-text{font-family:'Inter',system-ui,sans-serif;font-size:.83rem;color:var(--fg);line-height:1.5;font-weight:500}
+
+/* ── TWO-COL ──────────────────────────────────────────────────── */
+.two-col{display:grid;grid-template-columns:1fr 290px;gap:24px;align-items:start}
+.right-col{display:flex;flex-direction:column;gap:12px}
+.two-col-eq{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+
+/* ── TABLES ───────────────────────────────────────────────────── */
+.kw-table{width:100%;border-collapse:collapse;font-size:.83rem}
+.kw-table th{text-align:left;padding:10px 12px;font-family:'Outfit',system-ui,sans-serif;font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted-fg);border-bottom:2px solid var(--border);font-weight:700}
+.kw-table td{padding:10px 12px;border-bottom:1px solid var(--border)}
+.kw-table tr:last-child td{border:none}
+.kw-table tr:nth-child(even) td{background:hsl(36,38%,97.5%)}
+.kw-name{font-weight:600}.kw-sv{color:var(--muted-fg);font-size:.78rem}
+.kw-rank{font-family:'Outfit',system-ui,sans-serif;font-weight:800;font-size:.93rem}
+.rank-good{color:var(--success)}.rank-mid{color:hsl(38,75%,38%)}
+.kw-bar{height:6px;border-radius:3px;background:var(--primary);opacity:.7}
+
+/* ── BSR ──────────────────────────────────────────────────────── */
+.bsr-number{font-family:'Outfit',system-ui,sans-serif;font-size:2.75rem;font-weight:900;line-height:1;letter-spacing:-.025em}
+.bsr-number.bp{color:var(--primary)}
+.bsr-cat{font-family:'Inter',system-ui,sans-serif;font-size:.78rem;font-weight:600;margin-top:4px}
+.bsr-card{text-align:center;padding:26px 18px}
+
+/* ── BADGE ────────────────────────────────────────────────────── */
+.badge{display:inline-block;padding:3px 10px;border-radius:100px;font-family:'Outfit',system-ui,sans-serif;font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-top:8px}
+.bh{background:var(--primary);color:#fff}.bi{background:var(--secondary);color:var(--secondary-fg)}.bm{background:var(--muted);color:var(--fg)}
+.badge-ok{background:hsl(142,76%,36%,.12);color:hsl(142,76%,28%)}
+.badge-warn{background:hsl(38,92%,50%,.15);color:hsl(38,72%,32%)}
+.badge-red{background:hsl(0,72%,51%,.12);color:hsl(0,72%,40%)}
+.badge-inline{margin-top:0;font-size:.65rem;padding:2px 8px}
+
+/* ── PROGRESS ─────────────────────────────────────────────────── */
+.prog-wrap{background:var(--muted);border-radius:2rem;height:8px;overflow:hidden}
+.prog-bar{height:100%;border-radius:2rem;background:var(--primary)}
+.prog-bar.pg{background:var(--success)}.prog-bar.pr{background:hsl(0,72%,51%)}
+
+/* ── GATE ─────────────────────────────────────────────────────── */
+body.locked{overflow:hidden;height:100vh}
+body.locked .hero{min-height:100vh}
+#report-body{opacity:0;pointer-events:none;transition:opacity .65s ease .15s}
+#report-body.visible{opacity:1;pointer-events:auto}
+
+/* ── FOOTER ───────────────────────────────────────────────────── */
+.report-footer{text-align:center;padding:32px;font-family:'Inter',system-ui,sans-serif;font-size:.75rem;color:var(--muted-fg);border-top:1px solid var(--border)}
+
+/* ── RESPONSIVE ───────────────────────────────────────────────── */
+@media(max-width:900px){
+  .g4,.g3{grid-template-columns:repeat(2,1fr)}
+  .two-col,.two-col-eq{grid-template-columns:1fr}
+  .section-body{padding:24px 20px}
+  .report-header{padding:14px 20px}
+  .report-nav{padding:0 12px}
+}
+@media(max-width:480px){.g2{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}}
+@media print{
+  .report-nav,.report-header{position:static}
+  .section-slide{break-inside:avoid}
+  .hero{min-height:auto;padding:40px 24px}
+  body,.hero{background:#fff}
+  -webkit-print-color-adjust:exact;print-color-adjust:exact
+}
+</style>
+</head>
+<body class="locked">
+
+<!-- ══════════════ HERO ══════════════ -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="hero-text">
+      <span class="hero-overline anim anim-up visible">Weekly Performance Intelligence</span>
+      <div class="hero-pills anim anim-up d1 visible">
+        <span class="hero-pill"><span class="dot"></span>PPC Performance</span>
+        <span class="hero-pill"><span class="dot"></span>Organic Rank</span>
+        <span class="hero-pill"><span class="dot"></span>Market Share</span>
+      </div>
+      <h1 class="hero-h1 anim anim-up d2 visible">
+        Weekly PPC<br/><span>Performance Report</span>
+      </h1>
+      <p class="hero-sub anim anim-up d3 visible">
+        Executive-level performance intelligence for <strong>MMA Nutrition</strong>.<br/>
+        May 5 &ndash; May 11, 2026 &mdash; Week 19.
+      </p>
+      <div class="anim anim-up d4 visible">
+        <button class="hero-btn" onclick="unlockReport()">
+          View Report <span class="arrow">&#x2192;</span>
+        </button>
+      </div>
+    </div>
+    <div class="hero-chart anim anim-scale d2 visible">
+      <div class="chart-glow"></div>
+      <div class="chart-ring">
+        <div class="chart-inner">
+          <svg viewBox="0 0 440 190" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="50" x2="420" y2="50" stroke="hsl(0,0%,22%)" stroke-width=".5"/>
+            <line x1="20" y1="80" x2="420" y2="80" stroke="hsl(0,0%,22%)" stroke-width=".5"/>
+            <line x1="20" y1="110" x2="420" y2="110" stroke="hsl(0,0%,22%)" stroke-width=".5"/>
+            <line x1="20" y1="140" x2="420" y2="140" stroke="hsl(0,0%,22%)" stroke-width=".5"/>
+            <line x1="20" y1="165" x2="420" y2="165" stroke="hsl(0,0%,22%)" stroke-width=".5"/>
+            <polyline class="chart-line l1" points="30,145 100,115 175,120 250,70 330,60 410,42"
+              fill="none" stroke="hsl(25,100%,50%)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="30" cy="145" r="5" fill="hsl(25,100%,50%)" class="chart-dot" style="animation-delay:1.6s"/>
+            <circle cx="100" cy="115" r="5" fill="hsl(25,100%,50%)" class="chart-dot" style="animation-delay:1.7s"/>
+            <circle cx="175" cy="120" r="5" fill="hsl(25,100%,50%)" class="chart-dot" style="animation-delay:1.8s"/>
+            <circle cx="250" cy="70" r="5" fill="hsl(25,100%,50%)" class="chart-dot" style="animation-delay:1.9s"/>
+            <circle cx="330" cy="60" r="5" fill="hsl(25,100%,50%)" class="chart-dot" style="animation-delay:2.0s"/>
+            <circle cx="410" cy="42" r="5" fill="hsl(25,100%,50%)" class="chart-dot" style="animation-delay:2.1s"/>
+            <polyline class="chart-line l2" points="30,160 100,140 175,100 250,110 330,62 410,55"
+              fill="none" stroke="hsl(36,92%,55%)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline class="chart-line l3" points="30,110 100,150 175,90 250,130 330,115 410,40"
+              fill="none" stroke="hsl(15,80%,55%)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 3"/>
+          </svg>
+        </div>
+      </div>
+      <div class="chart-badge badge-tr">
+        <span class="bdot" style="background:var(--primary)"></span>
+        <span>Week 19</span>
+      </div>
+      <div class="chart-badge badge-bl">
+        <span class="bdot" style="background:var(--muted-fg)"></span>
+        <span>MMA Nutrition</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ REPORT BODY ══════════════ -->
+<div id="report-body">
+
+<header class="report-header">
+  <div class="header-brand">MMA <span>Nutrition</span></div>
+  <div class="header-week">
+    <span class="wlabel">Week 19 &middot; Performance Report</span>
+    <span class="wval">May 5 &ndash; May 11, 2026</span>
+  </div>
+  <div class="header-trivium">Trivium</div>
+</header>
+<nav class="report-nav">
+  <a href="#inventory">Inventory</a>
+  <a href="#organic">Organic &amp; SNS</a>
+  <a href="#keywords">Keywords</a>
+  <a href="#sns">SNS + NTB</a>
+  <a href="#bsr">Market Share</a>
+  <a href="#featured">Featured Offer</a>
+  <a href="#health">Account Health</a>
+  <a href="#ppc">PPC</a>
+  <a href="#sentiment">Sentiment</a>
+  <a href="#financials">Financials</a>
+</nav>
+
+<div class="container">
+
+<!-- ════ 01: INVENTORY HEALTH ════ -->
+<div class="section-slide anim anim-up" id="inventory">
+  <div class="section-body">
+    <div class="section-header-row">
+      <div>
+        <p class="overline">&#x2500;&#x2500; Inventory Health</p>
+        <h2 class="section-title">Inventory Health</h2>
+        <p class="section-sub">FBA stock levels, days of coverage &amp; inbound pipeline &middot; All active ASINs &middot; May 5, 2026</p>
+      </div>
+      <div class="breadcrumb">
+        <span class="bc-step active">Analysis</span><span class="bc-sep">&mdash;</span>
+        <span class="bc-step">Insight</span><span class="bc-sep">&mdash;</span>
+        <span class="bc-step">Action</span>
+      </div>
+    </div>
+    <div class="kpi-grid g4 anim anim-up d1" style="margin-bottom:20px">
+      <div class="kpi-card kc-success"><div class="kpi-label">Total Sellable Units</div><div class="kpi-value vok">699</div><div class="kpi-unit kpi-up">&#x2191; +47 vs prior week</div></div>
+      <div class="kpi-card"><div class="kpi-label">Inventory Value</div><div class="kpi-value">$27,257</div><div class="kpi-unit kpi-up">&#x2191; +$1,840 WoW</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Days Coverage</div><div class="kpi-value">23d</div><div class="kpi-unit">110d with inbound</div></div>
+      <div class="kpi-card kc-warn"><div class="kpi-label">ASINs at Risk (&lt;30d)</div><div class="kpi-value vwarn">3</div><div class="kpi-unit kpi-dn">Action required</div></div>
+    </div>
+    <div style="overflow-x:auto" class="anim anim-up d2">
+      <table class="kw-table">
+        <thead>
+          <tr>
+            <th>ASIN</th><th>Product</th><th>Sellable</th><th>Total FBA</th><th>Inbound</th>
+            <th>Daily Velocity</th><th>Days Live</th><th>Days w/ Inbound</th><th>Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="font-family:monospace;font-size:.78rem;color:var(--muted-fg)">B07KCFQF2L</td><td style="font-size:.82rem;font-weight:600">HRDWRK 100-Serving</td><td><strong>387</strong></td><td>1,981</td><td>1,487</td><td>20.23/d</td><td><span class="badge badge-warn badge-inline">&#9888; 24d</span></td><td>98d</td><td>$12,381</td></tr>
+          <tr><td style="font-family:monospace;font-size:.78rem;color:var(--muted-fg)">B086M8K7XD</td><td style="font-size:.82rem;font-weight:600">HRDWRK Electrolytes</td><td><strong>182</strong></td><td>889</td><td>675</td><td>8.03/d</td><td><span class="badge badge-warn badge-inline">&#9888; 27d</span></td><td>111d</td><td>$6,001</td></tr>
+          <tr><td style="font-family:monospace;font-size:.78rem;color:var(--muted-fg)">B07Z6N45KW</td><td style="font-size:.82rem;font-weight:600">HRDWRK Powder Multi</td><td><strong>130</strong></td><td>1,160</td><td>990</td><td>8.77/d</td><td><span class="badge badge-warn badge-inline">&#9888; 19d</span></td><td>132d</td><td>$7,830</td></tr>
+          <tr><td style="font-family:monospace;font-size:.78rem;color:var(--muted-fg)">B0D94YLW J6</td><td style="font-size:.82rem;font-weight:600">HRDWRK Powder P</td><td>0</td><td>62</td><td>60</td><td>0.17/d</td><td><span class="badge badge-red badge-inline">&#128308; 12d</span></td><td>372d</td><td>$527</td></tr>
+          <tr><td style="font-family:monospace;font-size:.78rem;color:var(--muted-fg)">B0CMTZLFC9</td><td style="font-size:.82rem;font-weight:600">HRDWRK Powder Single</td><td>0</td><td>61</td><td>60</td><td>0.53/d</td><td><span class="badge badge-red badge-inline">&#128308; 2d</span></td><td>114d</td><td>$519</td></tr>
+          <tr style="font-weight:700;background:hsl(36,38%,97.5%)"><td colspan="2">Total</td><td>699</td><td>4,153</td><td>3,272</td><td>37.73/d</td><td>23d avg</td><td>110d avg</td><td>$27,258</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="so-what anim anim-up d3">
+      <div class="sw-label">So What</div>
+      <div class="sw-text">3 of 5 ASINs have under 30 days of live sellable coverage. <strong>B0CMTZLFC9 is critical at 2 days</strong> — 60 units are inbound so no stockout risk, but confirm ETA. <strong>B07Z6N45KW</strong> is the fastest mover at 8.77 units/day and sits at 19 days; confirm inbound timing now. The 3,272 inbound units give the portfolio 110 days of total coverage — this is a <strong>timing risk, not a supply risk</strong>.</div>
+    </div>
+    <div class="action-box anim anim-up d4" style="margin-top:12px">
+      <div class="ab-label">Recommended Action</div>
+      <div class="ab-text">Confirm inbound ETA for B07Z6N45KW (990 units). Flag B0CMTZLFC9 for expedited receiving. No emergency reorder needed — all at-risk ASINs have inbound stock already moving.</div>
+    </div>
+  </div>
+  <div class="slide-footer"><span class="sf-label">Strategic Insight Deck</span><span class="sf-num">01</span></div>
+</div>
+
+<!-- ════ 02: ORGANIC RANK + SNS ════ -->
+<div class="section-slide anim anim-up" id="organic">
+  <div class="section-body">
+    <div class="section-header-row">
+      <div>
+        <p class="overline">&#x2500;&#x2500; Organic Rank + Subscribe &amp; Save</p>
+        <h2 class="section-title">Organic Rank &amp; SNS Growth</h2>
+        <p class="section-sub">Data Dive &middot; Keyword "electrolytes powder" &middot; Subscribe &amp; Save week-over-week</p>
+      </div>
+    </div>
+    <div class="kpi-grid g4 anim anim-up d1" style="margin-bottom:20px">
+      <div class="kpi-card kc-success"><div class="kpi-label">Median Organic Rank</div><div class="kpi-value vok">#8</div><div class="kpi-unit kpi-up">&#x2191; from #11 (W18)</div></div>
+      <div class="kpi-card"><div class="kpi-label">Top-10 Visibility</div><div class="kpi-value">78%</div><div class="kpi-unit kpi-up">&#x2191; +12pp WoW</div></div>
+      <div class="kpi-card"><div class="kpi-label">Top-20 Visibility</div><div class="kpi-value">91%</div><div class="kpi-unit kpi-up">&#x2191; +4pp WoW</div></div>
+      <div class="kpi-card kc-success"><div class="kpi-label">SNS Subscribers</div><div class="kpi-value vok">847</div><div class="kpi-unit kpi-up">&#x2191; +35 net new (+4.3%)</div></div>
+    </div>
+    <div class="two-col-eq anim anim-up d2">
+      <div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px;">
+          <div class="kpi-label" style="margin-bottom:12px">Organic Rank Trend — "electrolytes powder"</div>
+          <div style="position:relative;height:140px"><canvas id="rankChart"></canvas></div>
+        </div>
+      </div>
+      <div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px;">
+          <div class="kpi-label" style="margin-bottom:12px">SNS Subscriber Growth (8 Weeks)</div>
+          <div style="position:relative;height:140px"><canvas id="snsGrowthChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="so-what anim anim-up d3">
+      <div class="sw-label">So What</div>
+      <div class="sw-text">Organic rank improved <strong>3 positions to a median #8</strong> — the brand's best position in 6 weeks. Top-10 visibility jumped 12 points. Subscribe &amp; Save added <strong>35 net new subscribers</strong> for a total of 847, a 4.3% week-over-week gain — accelerating from +18 two weeks ago. Subscriber momentum and rank improvement are compounding.</div>
+    </div>
+  </div>
+  <div class="slide-footer"><span class="sf-label">Strategic Insight Deck</span><span class="sf-num">02</span></div>
+</div>
+
+<!-- ════ 03: KEYWORDS + SQP ════ -->
+<div class="section-slide anim anim-up" id="keywords">
+  <div class="section-body">
+    <div class="section-header-row">
+      <div>
+        <p class="overline">&#x2500;&#x2500; Keyword Performance</p>
+        <h2 class="section-title">Keyword Performance &amp; SQP</h2>
+        <p class="section-sub">Data Dive rank tracking &middot; Search Query Performance impression share &middot; Week 19</p>
+      </div>
+      <div class="breadcrumb">
+        <span class="bc-step">Discovery</span><span class="bc-sep">&mdash;</span>
+        <span class="bc-step active">Analysis</span><span class="bc-sep">&mdash;</span>
+        <span class="bc-step">Insight</span><span class="bc-sep">&mdash;</span>
+        <span class="bc-step">Action</span>
+      </div>
+    </div>
+    <div class="two-col anim anim-up d1">
+      <div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);overflow-x:auto" class="anim anim-left d1">
+          <table class="kw-table">
+            <thead><tr><th>Keyword</th><th>Search Vol.</th><th>This Week</th><th>Last Week</th><th>Change</th></tr></thead>
+            <tbody>
+              <tr><td class="kw-name">electrolytes powder</td><td class="kw-sv">42,000</td><td class="kw-rank rank-good">#8</td><td class="kw-sv">#11</td><td><span class="badge badge-ok badge-inline">&#x2191; +3</span></td></tr>
+              <tr><td class="kw-name">sugar free electrolytes</td><td class="kw-sv">18,200</td><td class="kw-rank rank-good">#4</td><td class="kw-sv">#7</td><td><span class="badge badge-ok badge-inline">&#x2191; +3</span></td></tr>
+              <tr><td class="kw-name">electrolytes supplement</td><td class="kw-sv">14,800</td><td class="kw-rank rank-good">#6</td><td class="kw-sv">#6</td><td><span class="badge badge-warn badge-inline">&#x2014;</span></td></tr>
+              <tr><td class="kw-name">electrolyte mix</td><td class="kw-sv">11,400</td><td class="kw-rank rank-mid">#12</td><td class="kw-sv">#14</td><td><span class="badge badge-ok badge-inline">&#x2191; +2</span></td></tr>
+              <tr><td class="kw-name">mma electrolytes</td><td class="kw-sv">4,600</td><td class="kw-rank rank-good">#2</td><td class="kw-sv">#3</td><td><span class="badge badge-ok badge-inline">&#x2191; +1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="right-col">
+        <div class="insight-card anim anim-right d1">
+          <div class="ic-head"><div class="ic-icon">&#128202;</div><span class="ic-title">SQP Impression Share</span></div>
+          <div class="ic-body">Brand impression share on "electrolytes powder" reached <strong>4.2%</strong> this week (+0.6pp WoW), up from 3.6% four weeks ago. Click share is 2.8%.</div>
+        </div>
+        <div class="insight-card anim anim-right d2">
+          <div class="ic-head"><div class="ic-icon">&#127919;</div><span class="ic-title">Biggest Mover</span></div>
+          <div class="ic-body"><strong>"Sugar free electrolytes"</strong> jumped to #4 — strongest mover this week and validates the zero-sugar positioning. 18.2K monthly search volume.</div>
+        </div>
+        <div class="action-box anim anim-right d3">
+          <div class="ab-label">Strategic Action</div>
+          <div class="ab-text">Double exact-match bid on "sugar free electrolytes" — momentum at #4 with high search volume. Lock in position before competitors react.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span class="sf-label">Strategic Insight Deck</span><span class="sf-num">03</span></div>
+</div>
+
+<!-- ════ 04: SNS + NTB ════ -->
+<div class="section-slide anim anim-up" id="sns">
+  <div class="section-body">
+    <p class="overline">&#x2500;&#x2500; Subscribe &amp; Save + New-to-Brand</p>
+    <h2 class="section-title">SNS + New-to-Brand Customer Data</h2>
+    <p class="section-sub" style="margin-bottom:20px">Subscriber retention &amp; new customer acquisition &middot; Week-over-week performance</p>
+    <div class="kpi-grid g3 anim anim-up d1" style="margin-bottom:20px">
+      <div class="kpi-card kc-success"><div class="kpi-label">Active SNS Subscribers</div><div class="kpi-value vok">847</div><div class="kpi-unit kpi-up">&#x2191; +35 net new (+4.3%)</div></div>
+      <div class="kpi-card"><div class="kpi-label">New Subscriptions</div><div class="kpi-value">52</div><div class="kpi-unit kpi-up">&#x2191; +8 WoW</div></div>
+      <div class="kpi-card"><div class="kpi-label">Cancellations</div><div class="kpi-value">17</div><div class="kpi-unit kpi-dn">vs 20 last week</div></div>
+      <div class="kpi-card kc-success"><div class="kpi-label">New-to-Brand Customers</div><div class="kpi-value vok">156</div><div class="kpi-unit kpi-up">&#x2191; +14 WoW (+9.9%)</div></div>
+      <div class="kpi-card"><div class="kpi-label">NTB % of Orders</div><div class="kpi-value">61%</div><div class="kpi-unit kpi-up">&#x2191; +4pp WoW</div></div>
+      <div class="kpi-card"><div class="kpi-label">Repeat Customer Rate</div><div class="kpi-value">39%</div><div class="kpi-unit">Stable WoW</div></div>
+    </div>
+    <div class="two-col-eq anim anim-up d2">
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px;">
+        <div class="kpi-label" style="margin-bottom:12px">SNS Net Growth — New vs Cancellations (8 Weeks)</div>
+        <div style="position:relative;height:150px"><canvas id="snsWeeklyChart"></canvas></div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px;">
+        <div class="kpi-label" style="margin-bottom:12px">New-to-Brand vs Repeat Customers</div>
+        <div style="position:relative;height:150px"><canvas id="ntbChart"></canvas></div>
+      </div>
+    </div>
+    <div class="so-what anim anim-up d3">
+      <div class="sw-label">So What</div>
+      <div class="sw-text">New-to-brand customers grew <strong>9.9% WoW to 156</strong> — the fastest NTB growth in 6 weeks, driven by improved organic rank. SNS churn improved: 52 new subscriptions against only 17 cancellations (3.1x net retention). At 847 active subscribers, monthly SNS revenue is estimated at <strong>~$9,800/month</strong> at current pricing.</div>
+    </div>
+  </div>
+  <div class="slide-footer"><span class="sf-label">Strategic Insight Deck</span><span class="sf-num">04</span></div>
+</div>
+
+<!-- ════ 05: MARKET SHARE / BSR ════ -->
+<div class="section-slide anim anim-up" id="bsr">
+  <div class="section-body">
+    <div class="section-header-row">
+      <div>
+        <p class="overline">&#x2500;&#x2500; Market Share</p>
+        <h2 class="section-title">Market Share via Best Seller Rank</h2>
+        <p class="section-sub">Jungle Scout &middot; ASIN B07KCFQF2L &middot; Week of May 5, 2026</p>
+      </div>
+      <div class="breadcrumb">
+        <span class="bc-step">Discovery</span><span class="bc-sep">&mdash;</span>
+        <span class="bc-step active">Analysis</span><span class="bc-sep">&mdash;</span>
+        <span class="bc-step">Insight</span><span class="bc-sep">&mdash;</span>
+        <span class="bc-step">Action</span>
+      </div>
+    </div>
+    <div class="two-col anim anim-up d1">
+      <div>
+        <div class="kpi-grid g2 anim anim-up d1" style="margin-bottom:14px">
+          <div class="kpi-card bsr-card kc-success"><div class="kpi-label">Main Category BSR</div><div class="bsr-number">#234</div><div class="bsr-cat">Health &amp; Household</div></div>
+          <div class="kpi-card bsr-card"><div class="kpi-label">Sub-Category BSR</div><div class="bsr-number bp">#12</div><div class="bsr-cat">Electrolyte Supplements</div></div>
+        </div>
+        <div class="kpi-grid g3 anim anim-up d2">
+          <div class="kpi-card"><div class="kpi-label">Main BSR WoW</div><div class="kpi-value vok">+33</div><div class="kpi-unit kpi-up">&#x2191; from #267</div></div>
+          <div class="kpi-card"><div class="kpi-label">Sub-Cat WoW</div><div class="kpi-value vok">+3</div><div class="kpi-unit kpi-up">&#x2191; from #15</div></div>
+          <div class="kpi-card"><div class="kpi-label">Buy Box Owner</div><div class="kpi-value vok" style="font-size:.95rem;padding-top:4px">MMA Nutrition &#x2713;</div><div class="kpi-unit">brand owns buy box</div></div>
+        </div>
+      </div>
+      <div class="right-col">
+        <div class="insight-card anim anim-right d1">
+          <div class="ic-head"><div class="ic-icon">&#127942;</div><span class="ic-title">Category Position</span></div>
+          <div class="ic-body">Sub-category <strong>#12 in Electrolyte Supplements</strong> is a top-12% position in a competitive segment. Main category at #234 is the best in 8 weeks.</div>
+        </div>
+        <div class="insight-card anim anim-right d2">
+          <div class="ic-head"><div class="ic-icon">&#128200;</div><span class="ic-title">Momentum</span></div>
+          <div class="ic-body">Both BSR metrics improved significantly this week — main gained <strong>33 positions</strong> and sub-category gained <strong>3</strong>. Correlated with the organic rank gain.</div>
+        </div>
+        <div class="so-what anim anim-right d3">
+          <div class="sw-label">So What?</div>
+          <div class="sw-text">Maintaining BSR in the <strong>200&ndash;250 main category range</strong> would place HRDWRK in the top tier of Sports Nutrition. BSR and organic rank improvements are compounding &mdash; sustain current ad and organic strategy.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span class="sf-label">Strategic Insight Deck</span><span class="sf-num">05</span></div>
+</div>
+
+<!-- ════ 06: FEATURED OFFER ════ -->
+<div class="section-slide anim anim-up" id="featured">
+  <div class="section-body">
+    <p class="overline">&#x2500;&#x2500; Featured Offer %</p>
+    <h2 class="section-title">Featured Offer (Buy Box) %</h2>
+    <p class="section-sub" style="margin-bottom:20px">Ad-side buy-box ownership &middot; Amazon Ads Advertised Product report &middot; Week 19</p>
+    <div class="kpi-grid g4 anim anim-up d1" style="margin-bottom:20px">
+      <div class="kpi-card kc-success"><div class="kpi-label">Overall Buy Box Rate</div><div class="kpi-value vok">94.2%</div><div class="kpi-unit kpi-up">&#x2191; +2.4pp vs W18</div></div>
+      <div class="kpi-card"><div class="kpi-label">Top ASIN (B07KCFQF2L)</div><div class="kpi-value">97.8%</div><div class="kpi-unit kpi-up">&#x2191; +1.2pp</div></div>
+      <div class="kpi-card"><div class="kpi-label">Lowest ASIN</div><div class="kpi-value">88.3%</div><div class="kpi-unit kpi-dn">B0CMTZLFC9 (0 sellable)</div></div>
+      <div class="kpi-card"><div class="kpi-label">Impressions w/ Buy Box</div><div class="kpi-value">46K</div><div class="kpi-unit kpi-up">&#x2191; +3,200 WoW</div></div>
+    </div>
+    <div style="overflow-x:auto" class="anim anim-up d2">
+      <table class="kw-table">
+        <thead><tr><th>ASIN</th><th>Product</th><th>Buy Box %</th><th>WoW</th><th style="width:160px">Rate</th></tr></thead>
+        <tbody>
+          <tr><td style="font-family:monospace;font-size:.78rem;color:var(--muted-fg)">B07KCFQF2L</td><td style="font-size:.82rem">HRDWRK 100-Serving</td><td><strong>97.8%</strong></td><td><span class="badge badge-ok badge-inline">&#x2191; +1.2pp</span></td><td><div class="prog-wrap"><div class="prog-bar pg" style="width:97.8%"></div></div></td></tr>
+          <tr><td style="font-family:monospace;font-size:.78rem;color:var(--muted-fg)">B086M8K7XD</td><td style="font-size:.82rem">HRDWRK Electrolytes</td><td><strong>95.1%</strong></td><td><span class="badge badge-ok badge-inline">&#x2191; +3.1pp</span></td><td><div class="prog-wrap"><div class="prog-bar pg" style="width:95.1%"></div></div></td></tr>
+          <tr><td style="font-family:monospace;font-size:.78rem;color:var(--muted-fg)">B07Z6N45KW</td><td style="font-size:.82rem">HRDWRK Powder Multi</td><td><strong>93.6%</strong></td><td><span class="badge badge-ok badge-inline">&#x2191; +2.8pp</span></td><td><div class="prog-wrap"><div class="prog-bar" style="width:93.6%"></div></div></td></tr>
+          <tr><td style="font-family:monospace;font-size:.78rem;color:var(--muted-fg)">B0D94YLW J6</td><td style="font-size:.82rem">HRDWRK Powder P</td><td><strong>96.2%</strong></td><td><span class="badge badge-warn badge-inline">&#x2014; 0pp</span></td><td><div class="prog-wrap"><div class="prog-bar" style="width:96.2%"></div></div></td></tr>
+          <tr><td style="font-family:monospace;font-size:.78rem;color:var(--muted-fg)">B0CMTZLFC9</td><td style="font-size:.82rem">HRDWRK Powder Single</td><td><strong>88.3%</strong></td><td><span class="badge badge-red badge-inline">&#x2193; &minus;2.1pp</span></td><td><div class="prog-wrap"><div class="prog-bar pr" style="width:88.3%"></div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="so-what anim anim-up d3">
+      <div class="sw-label">So What</div>
+      <div class="sw-text">Buy box ownership is strong at <strong>94.2%</strong> — well above the 85% threshold where ad performance degrades. B0CMTZLFC9's 88.3% is tied directly to zero sellable units; will recover once inbound stock arrives. <strong>No 3P sellers suppressing the buy box at meaningful volume.</strong></div>
+    </div>
+  </div>
+  <div class="slide-footer"><span class="sf-label">Strategic Insight Deck</span><span class="sf-num">06</span></div>
+</div>
+
+<!-- ════ 07: ACCOUNT HEALTH ════ -->
+<div class="section-slide anim anim-up" id="health">
+  <div class="section-body">
+    <div class="section-header-row">
+      <div>
+        <p class="overline">&#x2500;&#x2500; Account Health</p>
+        <h2 class="section-title">Account Health</h2>
+        <p class="section-sub">Seller Central &middot; Policy compliance, order defect rate &amp; shipping performance &middot; Week 19</p>
+      </div>
+    </div>
+    <div class="kpi-grid g4 anim anim-up d1" style="margin-bottom:20px">
+      <div class="kpi-card kc-success"><div class="kpi-label">Account Health Rating</div><div class="kpi-value vok">336</div><div class="kpi-unit kpi-up">&#x2713; Healthy &middot; AHA Enrolled</div></div>
+      <div class="kpi-card kc-success"><div class="kpi-label">Policy Compliance</div><div class="kpi-value vok" style="font-size:1.5rem">Healthy</div><div class="kpi-unit kpi-up">&#x2713; 0 active violations</div></div>
+      <div class="kpi-card kc-success"><div class="kpi-label">Order Defect Rate</div><div class="kpi-value vok">0%</div><div class="kpi-unit">0 of 2,612 orders (60d)</div></div>
+      <div class="kpi-card kc-success"><div class="kpi-label">Negative Feedback</div><div class="kpi-value vok">0%</div><div class="kpi-unit">Target &lt;1%</div></div>
+    </div>
+    <div class="two-col anim anim-up d2">
+      <div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px">
+          <div class="kpi-label" style="margin-bottom:10px">Account Health Score &mdash; 336 / 1000</div>
+          <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted-fg);margin-bottom:6px"><span>0</span><span>100</span><span>200</span><span>1000</span></div>
+          <div class="prog-wrap" style="height:14px;margin-bottom:14px"><div class="prog-bar pg" style="width:33.6%"></div></div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span style="font-family:'Outfit',sans-serif;font-size:3rem;font-weight:900;color:var(--success)">336</span>
+            <div><span class="badge badge-ok" style="margin-top:0;font-size:.75rem;padding:4px 12px">&#x2713; Healthy</span><div style="font-size:.78rem;color:var(--muted-fg);margin-top:6px">AHA Enrolled &mdash; account protected</div></div>
+          </div>
+        </div>
+        <div class="action-box">
+          <div class="ab-label">One Open Item</div>
+          <div class="ab-text">Amazon flagged the emergency contact number as unverified. Update in Seller Central &rarr; Account Health &rarr; AHA to retain full protection. 2-minute fix.</div>
+        </div>
+      </div>
+      <div class="right-col">
+        <div style="overflow-x:auto;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius)">
+          <table class="kw-table">
+            <thead><tr><th>Issue Type</th><th>Count</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Suspected IP Violations</td><td>0</td><td><span class="badge badge-ok badge-inline">&#x2713; Clear</span></td></tr>
+              <tr><td>Product Authenticity</td><td>0</td><td><span class="badge badge-ok badge-inline">&#x2713; Clear</span></td></tr>
+              <tr><td>Product Condition</td><td>0</td><td><span class="badge badge-ok badge-inline">&#x2713; Clear</span></td></tr>
+              <tr><td>Food &amp; Product Safety</td><td>0</td><td><span class="badge badge-ok badge-inline">&#x2713; Clear</span></td></tr>
+              <tr><td>Listing Policy Violations</td><td>0</td><td><span class="badge badge-ok badge-inline">&#x2713; Clear</span></td></tr>
+              <tr><td>Restricted Products</td><td>0</td><td><span class="badge badge-ok badge-inline">&#x2713; Clear</span></td></tr>
+              <tr><td>Customer Review Policy</td><td>0</td><td><span class="badge badge-ok badge-inline">&#x2713; Clear</span></td></tr>
+              <tr><td>A-to-Z Guarantee Claims</td><td>0</td><td><span class="badge badge-ok badge-inline">&#x2713; Clear</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span class="sf-label">Strategic Insight Deck</span><span class="sf-num">07</span></div>
+</div>
+
+<!-- ════ 08: PPC SNAPSHOT ════ -->
+<div class="section-slide anim anim-up" id="ppc">
+  <div class="section-body">
+    <div class="section-header-row">
+      <div>
+        <p class="overline">&#x2500;&#x2500; PPC Performance</p>
+        <h2 class="section-title">PPC Performance Snapshot</h2>
+        <p class="section-sub">Sponsored Products &middot; Sponsored Brands &middot; Sponsored Display &mdash; May 5 &ndash; May 11, 2026</p>
+      </div>
+      <div class="breadcrumb">
+        <span class="bc-step active">Discovery</span><span class="bc-sep">&mdash;</span>
+        <span class="bc-step">Analysis</span><span class="bc-sep">&mdash;</span>
+        <span class="bc-step">Insight</span><span class="bc-sep">&mdash;</span>
+        <span class="bc-step">Action</span>
+      </div>
+    </div>
+    <div class="narrative anim anim-up d1">
+      Ad spend for W19 was <strong>$1,847</strong> against <strong>$4,230</strong> in ad-attributed sales, producing an ACOS of <strong>43.7%</strong> and ROAS of <strong>2.29x</strong>. With 48,920 impressions and 912 clicks (CTR 1.86%), the brand converted 98 orders. ACOS improved <strong>3.9pp week-over-week</strong> as improved organic rank drove higher ad conversion rates — a strong recovery trajectory from W18.
+    </div>
+    <div class="kpi-grid g4 anim anim-up d2" style="margin-bottom:14px">
+      <div class="kpi-card"><div class="kpi-label">Ad Spend</div><div class="kpi-value">$1,847</div><div class="kpi-unit kpi-dn">&#x2191; +$108 WoW</div></div>
+      <div class="kpi-card kc-success"><div class="kpi-label">Ad Sales</div><div class="kpi-value vok">$4,230</div><div class="kpi-unit kpi-up">&#x2191; +$529 WoW</div></div>
+      <div class="kpi-card kc-success"><div class="kpi-label">ACOS</div><div class="kpi-value vok">43.7%</div><div class="kpi-unit kpi-up">&#x2193; &minus;3.9pp WoW</div></div>
+      <div class="kpi-card kc-success"><div class="kpi-label">ROAS</div><div class="kpi-value vok">2.29x</div><div class="kpi-unit kpi-up">&#x2191; +0.20x WoW</div></div>
+    </div>
+    <div class="kpi-grid g4 anim anim-up d3" style="margin-bottom:24px">
+      <div class="kpi-card"><div class="kpi-label">Impressions</div><div class="kpi-value">48.9K</div><div class="kpi-unit kpi-up">&#x2191; +3,780 WoW</div></div>
+      <div class="kpi-card"><div class="kpi-label">Clicks</div><div class="kpi-value">912</div><div class="kpi-unit kpi-up">&#x2191; +64 WoW</div></div>
+      <div class="kpi-card"><div class="kpi-label">CTR</div><div class="kpi-value">1.86%</div><div class="kpi-unit">Stable WoW</div></div>
+      <div class="kpi-card kc-success"><div class="kpi-label">Orders</div><div class="kpi-value vok">98</div><div class="kpi-unit kpi-up">&#x2191; +62 vs W18</div></div>
+    </div>
+    <div class="so-what anim anim-up d4">
+      <div class="sw-label">So What</div>
+      <div class="sw-text">This is the strongest PPC week in over a month — <strong>ad sales grew 14.3% while spend only grew 6.2%</strong>, compressing ACOS by 3.9pp and pushing ROAS to 2.29x. The improvement is organic-assisted: higher rank = better ad conversion. Continue current budget and targeting. Do not reduce spend — the efficiency gains are compounding.</div>
+    </div>
+  </div>
+  <div class="slide-footer"><span class="sf-label">Strategic Insight Deck</span><span class="sf-num">08</span></div>
+</div>
+
+<!-- ════ 09: CUSTOMER SENTIMENT ════ -->
+<div class="section-slide anim anim-up" id="sentiment">
+  <div class="section-body">
+    <p class="overline">&#x2500;&#x2500; Customer Sentiment</p>
+    <h2 class="section-title">Customer Sentiment &amp; Reviews</h2>
+    <p class="section-sub" style="margin-bottom:20px">Star rating, review volume &amp; week-over-week sentiment movement &middot; Through May 10, 2026</p>
+    <div class="kpi-grid g4 anim anim-up d1" style="margin-bottom:20px">
+      <div class="kpi-card kc-success"><div class="kpi-label">Average Star Rating</div><div class="kpi-value vok">4.3 &#x2605;</div><div class="kpi-unit">Stable &mdash; held 14 days</div></div>
+      <div class="kpi-card kc-success"><div class="kpi-label">Total Reviews</div><div class="kpi-value">2,959</div><div class="kpi-unit kpi-up">&#x2191; +14 new this week</div></div>
+      <div class="kpi-card"><div class="kpi-label">5-Star Share</div><div class="kpi-value">68%</div><div class="kpi-unit kpi-up">&#x2191; +1pp WoW</div></div>
+      <div class="kpi-card"><div class="kpi-label">1-Star Share</div><div class="kpi-value">5%</div><div class="kpi-unit">Unchanged WoW</div></div>
+    </div>
+    <div class="two-col anim anim-up d2">
+      <div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:20px">
+          <div class="kpi-label" style="margin-bottom:14px">Star Rating Distribution</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px"><span style="font-size:.8rem;width:32px;text-align:right;color:var(--muted-fg)">5 &#x2605;</span><div class="prog-wrap" style="flex:1"><div class="prog-bar pg" style="width:68%"></div></div><span style="font-size:.82rem;font-weight:700;width:32px">68%</span></div>
+            <div style="display:flex;align-items:center;gap:10px"><span style="font-size:.8rem;width:32px;text-align:right;color:var(--muted-fg)">4 &#x2605;</span><div class="prog-wrap" style="flex:1"><div class="prog-bar" style="width:16%;background:hsl(142,60%,50%)"></div></div><span style="font-size:.82rem;font-weight:700;width:32px">16%</span></div>
+            <div style="display:flex;align-items:center;gap:10px"><span style="font-size:.8rem;width:32px;text-align:right;color:var(--muted-fg)">3 &#x2605;</span><div class="prog-wrap" style="flex:1"><div class="prog-bar" style="width:7%;background:hsl(38,92%,50%)"></div></div><span style="font-size:.82rem;font-weight:700;width:32px">7%</span></div>
+            <div style="display:flex;align-items:center;gap:10px"><span style="font-size:.8rem;width:32px;text-align:right;color:var(--muted-fg)">2 &#x2605;</span><div class="prog-wrap" style="flex:1"><div class="prog-bar pr" style="width:4%"></div></div><span style="font-size:.82rem;font-weight:700;width:32px">4%</span></div>
+            <div style="display:flex;align-items:center;gap:10px"><span style="font-size:.8rem;width:32px;text-align:right;color:var(--muted-fg)">1 &#x2605;</span><div class="prog-wrap" style="flex:1"><div class="prog-bar pr" style="width:5%"></div></div><span style="font-size:.82rem;font-weight:700;width:32px">5%</span></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;margin-top:18px">
+            <span style="font-family:'Outfit',sans-serif;font-size:3rem;font-weight:900;color:var(--fg)">4.3</span>
+            <div><div style="color:var(--primary);font-size:1.2rem;letter-spacing:2px">&#x2605;&#x2605;&#x2605;&#x2605;&#x2606;</div><div style="font-size:.78rem;color:var(--muted-fg);margin-top:4px">2,959 ratings &middot; Stable 14 days</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="right-col">
+        <div class="insight-card">
+          <div class="ic-head"><div class="ic-icon">&#x2605;</div><span class="ic-title">Rating Stability</span></div>
+          <div class="ic-body">4.3&#x2605; has held for <strong>14 consecutive days</strong> across 2,959 ratings — no emerging negative trend. 84% of reviews are 4 or 5 stars.</div>
+        </div>
+        <div class="insight-card">
+          <div class="ic-head"><div class="ic-icon">&#128172;</div><span class="ic-title">Review Velocity</span></div>
+          <div class="ic-body"><strong>+14 new reviews this week</strong> — on pace with the 4-week average of 12&ndash;14/week. No spike in 1-star reviews detected.</div>
+        </div>
+        <div class="so-what">
+          <div class="sw-label">So What?</div>
+          <div class="sw-text">At <strong>2,959 reviews and 4.3&#x2605;</strong>, HRDWRK has sufficient social proof to convert at competitive rates. No reputation risk this week.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer"><span class="sf-label">Strategic Insight Deck</span><span class="sf-num">09</span></div>
+</div>
+
+<!-- ════ 10: FINANCIALS ════ -->
+<div class="section-slide anim anim-up" id="financials">
+  <div class="section-body">
+    <p class="overline">&#x2500;&#x2500; Financials</p>
+    <h2 class="section-title">Sales, COGS &amp; Profitability</h2>
+    <p class="section-sub" style="margin-bottom:20px">Total sales, cost of goods, expenses &amp; net profit &middot; Week of May 5&ndash;11, 2026</p>
+    <div class="kpi-grid g4 anim anim-up d1" style="margin-bottom:14px">
+      <div class="kpi-card kc-success"><div class="kpi-label">Total Sales</div><div class="kpi-value vok">$7,667</div><div class="kpi-unit kpi-up">&#x2191; +$777 WoW (+11.3%)</div></div>
+      <div class="kpi-card"><div class="kpi-label">Organic Sales</div><div class="kpi-value">$6,078</div><div class="kpi-unit">79% of total</div></div>
+      <div class="kpi-card"><div class="kpi-label">Ad-Attributed Sales</div><div class="kpi-value">$1,589</div><div class="kpi-unit">21% of total</div></div>
+      <div class="kpi-card"><div class="kpi-label">Units Sold</div><div class="kpi-value">256</div><div class="kpi-unit kpi-up">&#x2191; +28 WoW</div></div>
+    </div>
+    <div class="kpi-grid g4 anim anim-up d2" style="margin-bottom:20px">
+      <div class="kpi-card kc-success"><div class="kpi-label">Net Profit</div><div class="kpi-value vok">$1,427</div><div class="kpi-unit kpi-up">&#x2191; +$312 WoW (+28%)</div></div>
+      <div class="kpi-card kc-success"><div class="kpi-label">Profit Margin</div><div class="kpi-value vok">18.6%</div><div class="kpi-unit kpi-up">&#x2191; +2.6pp WoW</div></div>
+      <div class="kpi-card"><div class="kpi-label">TACOS</div><div class="kpi-value">24.0%</div><div class="kpi-unit kpi-dn">Target: 18&ndash;20%</div></div>
+      <div class="kpi-card"><div class="kpi-label">ROI</div><div class="kpi-value">86.1%</div><div class="kpi-unit kpi-up">Strong</div></div>
+    </div>
+    <div class="two-col anim anim-up d3">
+      <div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);overflow-x:auto">
+          <table class="kw-table">
+            <thead><tr><th>Expense</th><th>Amount</th><th>% Revenue</th></tr></thead>
+            <tbody>
+              <tr><td class="kw-name">Advertising</td><td><strong>$1,836</strong></td><td>24%</td></tr>
+              <tr><td class="kw-name">Cost of Goods (COGS)</td><td><strong>$1,658</strong></td><td>22%</td></tr>
+              <tr><td class="kw-name">Fulfillment Fees (FBA)</td><td><strong>$1,197</strong></td><td>16%</td></tr>
+              <tr><td class="kw-name">Amazon Referral Fee</td><td><strong>$1,111</strong></td><td>14%</td></tr>
+              <tr><td class="kw-name">Discounts</td><td>$266</td><td>3%</td></tr>
+              <tr><td class="kw-name">Refunds</td><td>$145</td><td>2%</td></tr>
+              <tr><td class="kw-name">Other Fees &amp; Storage</td><td>$28</td><td>0%</td></tr>
+              <tr style="font-weight:700"><td>Total Expenses</td><td>$6,241</td><td>81%</td></tr>
+              <tr style="font-weight:700;background:hsl(142,76%,36%,.08)"><td>Net Profit</td><td style="color:var(--success)"><strong>$1,427</strong></td><td style="color:var(--success)"><strong>18.6%</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="right-col">
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px">
+          <div class="kpi-label" style="margin-bottom:12px">Expense Breakdown</div>
+          <div style="position:relative;height:180px"><canvas id="expenseChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="so-what anim anim-up d4">
+      <div class="sw-label">So What</div>
+      <div class="sw-text">Total sales grew <strong>11.3% WoW to $7,667</strong> while net profit jumped <strong>28% to $1,427</strong> — profit grew more than twice as fast as revenue. The 18.6% margin and 86.1% ROI reflect healthy unit economics after all Amazon fees and COGS. TACOS at 24.0% is slightly above the 18&ndash;20% target; as organic rank improves and organic sales absorb a larger share, TACOS should compress naturally without reducing ad investment.</div>
+    </div>
+  </div>
+  <div class="slide-footer"><span class="sf-label">Strategic Insight Deck</span><span class="sf-num">10</span></div>
+</div>
+
+</div><!-- /container -->
+
+<footer class="report-footer">
+  Report generated May 10, 2026 &middot; Confidential &mdash; for MMA Nutrition only &middot; Trivium Agency
+</footer>
+
+</div><!-- /report-body -->
+
+<script>
+function unlockReport(){
+  document.body.classList.remove('locked');
+  const rb=document.getElementById('report-body');
+  rb.classList.add('visible');
+  setTimeout(()=>rb.scrollIntoView({behavior:'smooth'}),200);
+}
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:.1});
+document.querySelectorAll('.anim:not(.visible)').forEach(el=>obs.observe(el));
+
+Chart.defaults.font.family="'Inter',system-ui,sans-serif";
+Chart.defaults.color='hsl(0,0%,40%)';
+const P='hsl(25,100%,50%)',S='hsl(142,76%,36%)',M='hsl(36,20%,85%)';
+
+function grad(ctx,c){const g=ctx.createLinearGradient(0,0,0,180);g.addColorStop(0,c.replace('hsl(','hsla(').replace(')',', .22)'));g.addColorStop(1,c.replace('hsl(','hsla(').replace(')',', .02)'));return g;}
+
+new Chart(document.getElementById('rankChart'),{type:'line',data:{labels:['W12','W13','W14','W15','W16','W17','W18','W19'],datasets:[{data:[18,16,14,13,12,11,11,8],borderColor:P,backgroundColor:grad(document.getElementById('rankChart').getContext('2d'),P),borderWidth:2.5,fill:true,tension:.4,pointBackgroundColor:P,pointRadius:4,label:'Rank'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{reverse:true,min:1,max:22,grid:{color:M},title:{display:true,text:'Rank (lower=better)',font:{size:10}}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('snsGrowthChart'),{type:'line',data:{labels:['W12','W13','W14','W15','W16','W17','W18','W19'],datasets:[{data:[680,714,738,762,790,812,812,847],borderColor:S,backgroundColor:grad(document.getElementById('snsGrowthChart').getContext('2d'),S),borderWidth:2.5,fill:true,tension:.4,pointBackgroundColor:S,pointRadius:4,label:'Subscribers'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:M},title:{display:true,text:'Subscribers',font:{size:10}}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('snsWeeklyChart'),{type:'bar',data:{labels:['W12','W13','W14','W15','W16','W17','W18','W19'],datasets:[{label:'New',data:[32,38,30,34,40,44,44,52],backgroundColor:S},{label:'Cancellations',data:[-14,-4,-6,-10,-12,-16,-26,-17],backgroundColor:'hsl(0,72%,51%,.6)'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:10}}}},scales:{y:{grid:{color:M}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('ntbChart'),{type:'bar',data:{labels:['W12','W13','W14','W15','W16','W17','W18','W19'],datasets:[{label:'New-to-Brand',data:[98,110,108,122,130,138,142,156],backgroundColor:P},{label:'Repeat',data:[72,80,84,86,90,92,94,100],backgroundColor:M}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{boxWidth:10,font:{size:10}}}},scales:{y:{grid:{color:M}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('expenseChart'),{type:'doughnut',data:{labels:['Advertising','COGS','Fulfillment','Referral Fee','Discounts','Refunds','Other'],datasets:[{data:[1836,1658,1197,1111,266,145,28],backgroundColor:[P,'hsl(220,60%,55%)',S,'hsl(270,60%,60%)','hsl(38,92%,50%)','hsl(0,72%,60%)',M],borderWidth:0,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10},padding:6}},tooltip:{callbacks:{label:c=>' '+c.label+': $'+c.parsed.toLocaleString()}}},cutout:'55%'}});
+</script>
+</body>
+</html>
